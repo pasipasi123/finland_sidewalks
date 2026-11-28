@@ -8,9 +8,9 @@
   <title>Oulun jalkakäytävät kaupunginosittain</title>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="leaflet/leaflet.css">
-  <link rel="stylesheet" href="map.css?v=coverage-2">
+  <link rel="stylesheet" href="map.css?v=oulu-palettes-1">
   <script defer src="leaflet/leaflet.js"></script>
-  <script type="module" src="map.js?v=oulu-myllytie-1"></script>
+  <script type="module" src="map.js?v=oulu-palettes-1"></script>
 </head>
 <body>
   <main id="map-page">
@@ -26,6 +26,13 @@
       <div class="map-controls">
         <button id="all" type="button">Koko Oulu</button>
         <button id="downtown" type="button">Keskusta</button>
+        <label class="color-scale">
+          <span>Väriskaala</span>
+          <select id="color-scale" aria-label="Väriskaala">
+            <option value="viridis">Viridis</option>
+            <option value="inferno">Inferno</option>
+          </select>
+        </label>
         <span id="map-mode">Lähennä nähdäksesi jalkakäytävät.</span>
         <button id="fullscreen" type="button">Koko näyttö</button>
       </div>

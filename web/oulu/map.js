@@ -6,14 +6,14 @@ const length = metres => metres < 100 ? `${format.format(Math.round(metres))} m`
 const lineZoom = 15;
 const tileURL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
-function fill(value) {
-  if (value === null) return '#ffffff';
-  if (value < 1) return '#f5f7fd';
-  if (value < 5) return '#e3ebff';
-  if (value < 10) return '#cddcfc';
-  if (value < 25) return '#8ca9ee';
-  if (value < 50) return '#496fd4';
-  return '#233a9c';
+function coverageClass(value) {
+  if (value === null) return 'empty';
+  if (value < 1) return 'p1';
+  if (value < 5) return 'p5';
+  if (value < 10) return 'p10';
+  if (value < 25) return 'p25';
+  if (value < 50) return 'p50';
+  return 'p100';
 }
 
 async function load(name) {
@@ -74,6 +74,12 @@ function show(data, sidewalks) {
   const map = L.map('map', {minZoom: 8, maxZoom: 19});
   enableFullscreen();
   enableTrackpadZoom(map);
+  const colorScale = element('color-scale');
+  function updatePalette() {
+    element('map-page').dataset.palette = colorScale.value;
+  }
+  colorScale.addEventListener('change', updatePalette);
+  updatePalette();
   const compact = matchMedia('(max-width: 690px)');
   const list = element('district-list');
   list.open = !compact.matches;
@@ -106,8 +112,8 @@ function show(data, sidewalks) {
     const active = district.id === selected;
     return {
       color: active ? '#9c123b' : '#23366a', weight: active ? 3 : 1.2,
-      opacity: 0.9, fillColor: fill(district.percent),
-      fillOpacity: near ? (active ? 0.07 : 0) : 0.78,
+      opacity: 0.9, className: `coverage-area ${coverageClass(district.percent)}`,
+      fillOpacity: near ? (active ? 0.07 : 0) : 0.74,
       dashArray: district.percent === null ? '4 4' : null,
     };
   }

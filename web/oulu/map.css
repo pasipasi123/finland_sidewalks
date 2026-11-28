@@ -32,8 +32,9 @@ h1 { font-size: clamp(1rem, 2.4vw, 1.7rem); letter-spacing: -.02em; line-height:
 [hidden] { display: none !important; }
 .map-panel { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; background: white; }
 .map-controls { padding: 5px 12px; display: flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; }
-.map-controls button { font: inherit; font-size: .875rem; color: inherit; cursor: pointer; min-height: 40px; border: 1px solid #9eaed0; border-radius: 7px; background: white; padding: 6px 10px; }
-.map-controls button:hover, td button:hover, .method summary:hover { background: #e8efff; }
+.map-controls button, .color-scale select { font: inherit; font-size: .875rem; color: inherit; cursor: pointer; min-height: 40px; border: 1px solid #9eaed0; border-radius: 7px; background: white; padding: 6px 10px; }
+.map-controls button:hover, .color-scale select:hover, td button:hover, .method summary:hover { background: #e8efff; }
+.color-scale { display: inline-flex; align-items: center; gap: 6px; font-size: .875rem; }
 #map-mode { flex: 1 1 auto; text-align: right; font-size: .875rem; color: #33446a; }
 #fullscreen { margin-left: auto; }
 .map-stage { position: relative; isolation: isolate; }
@@ -51,20 +52,29 @@ td { border-bottom: 1px solid #e0e7f4; }
 td:last-child, th:last-child { padding-right: 8px; text-align: right; white-space: nowrap; }
 td button { display: block; width: 100%; text-align: left; border: 0; padding: 7px 9px; color: #1a3681; background: transparent; cursor: pointer; font: inherit; }
 td button[aria-current] { background: #e8efff; font-weight: 750; }
-.p1 { background: #f5f7fd; }
-.p5 { background: #e3ebff; }
-.p10 { background: #cddcfc; }
-.p25 { background: #8ca9ee; }
-.p50 { background: #496fd4; }
-.p100 { background: #233a9c; }
-.empty { background: white; border-style: dashed !important; }
+/* Six equally spaced samples from the Matplotlib Viridis and Inferno palettes. */
+.p1 { --coverage-color: #482475; }
+.p5 { --coverage-color: #3a548c; }
+.p10 { --coverage-color: #287d8e; }
+.p25 { --coverage-color: #20a386; }
+.p50 { --coverage-color: #58c765; }
+.p100 { --coverage-color: #bddf26; }
+[data-palette="inferno"] .p1 { --coverage-color: #160b39; }
+[data-palette="inferno"] .p5 { --coverage-color: #5a116e; }
+[data-palette="inferno"] .p10 { --coverage-color: #9b2964; }
+[data-palette="inferno"] .p25 { --coverage-color: #d74b3f; }
+[data-palette="inferno"] .p50 { --coverage-color: #f8890c; }
+[data-palette="inferno"] .p100 { --coverage-color: #f6d746; }
+.empty { --coverage-color: #fff; }
+.coverage-area { fill: var(--coverage-color); }
 .map-footer {
   position: relative; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
   gap: 3px 12px; padding: 4px 12px; border-top: 1px solid #d6deee;
 }
 .legend { display: flex; flex-wrap: wrap; gap: 5px 12px; font-size: .8125rem; }
 .legend span { display: inline-flex; gap: 6px; align-items: center; }
-.legend i { width: 16px; height: 16px; border: 1px solid #6479a6; border-radius: 3px; }
+.legend i { width: 16px; height: 16px; border: 1px solid #6479a6; border-radius: 3px; background: var(--coverage-color); }
+.legend i.empty { border-style: dashed; }
 .method { margin-left: auto; }
 .method summary {
   cursor: pointer; padding: 7px 9px; border: 1px solid #9eaed0; border-radius: 7px;
@@ -91,4 +101,7 @@ td button[aria-current] { background: #e8efff; font-weight: 750; }
 }
 @media (max-height: 420px) {
   #map-mode { display: none; }
+}
+@media (max-width: 480px) {
+  .color-scale span { display: none; }
 }
