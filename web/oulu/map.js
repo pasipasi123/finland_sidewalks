@@ -2,7 +2,6 @@
 const element = id => document.getElementById(id);
 const format = new Intl.NumberFormat('fi-FI', {maximumFractionDigits: 1});
 const percent = value => value === null ? '—' : `${format.format(value)} %`;
-const length = metres => metres < 100 ? `${format.format(Math.round(metres))} m` : `${format.format(metres / 1000)} km`;
 const labelPercent = new Intl.NumberFormat('fi-FI', {minimumFractionDigits: 1, maximumFractionDigits: 1});
 const labelKm = new Intl.NumberFormat('fi-FI', {maximumFractionDigits: 2});
 const lineZoom = 15;
@@ -59,7 +58,7 @@ function enableTrackpadZoom(map) {
     event.preventDefault();
     if (event.target === container) return;
 
-    // Panels and popups can intercept wheel events before they reach Leaflet.
+    // The table and other controls sit outside the Leaflet container.
     event.stopPropagation();
     const {left, right, top, bottom} = container.getBoundingClientRect();
     container.dispatchEvent(new WheelEvent('wheel', {
@@ -105,13 +104,14 @@ function show(data, sidewalks) {
     style: {color: '#bf1749', weight: 3, opacity: 0.95},
   });
   let selected = null;
+  let selectionPoint = null;
   const outlines = L.featureGroup();
   const sorted = [...data.districts].sort((a, b) =>
     (b.percent ?? -1) - (a.percent ?? -1) || a.name.localeCompare(b.name, 'fi'));
 
   function style(district) {
     const near = map.getZoom() >= lineZoom;
-    const active = district.id === selected;
+    const active = district === selected;
     return {
       color: active ? '#9c123b' : '#23366a', weight: active ? 3 : 1.2,
       opacity: 0.9, className: `coverage-area ${coverageClass(district.percent)}`,
@@ -120,43 +120,51 @@ function show(data, sidewalks) {
     };
   }
 
-  function select(district, zoomTo = false) {
-    const old = selected;
-    selected = district.id;
-    buttons.get(old)?.removeAttribute('aria-current');
-    buttons.get(selected).setAttribute('aria-current', 'true');
-    const outline = paths.get(selected);
-    if (old && old !== selected) paths.get(old).setStyle(style(data.districts.find(area => area.id === old)));
-    outline.setStyle(style(district)).bringToFront();
-    if (zoomTo) {
-      if (compact.matches) list.open = false;
-      map.fitBounds(outline.getBounds(), {maxZoom: lineZoom, ...padding()});
+  function setSelection(district, point = null) {
+    const previous = selected;
+    selected = district;
+    selectionPoint = point;
+    if (previous && previous !== selected) {
+      buttons.get(previous.id).removeAttribute('aria-current');
+      paths.get(previous.id).setStyle(style(previous));
     }
-    const popup = document.createElement('div');
-    const heading = document.createElement('strong');
-    heading.textContent = district.name;
-    const result = document.createElement('div');
-    result.textContent = district.percent === null ? 'Ei laskettavia katuja' :
-      `${percent(district.percent)} · ${length(district.coveredM)} / ${length(district.streetM)}`;
-    popup.append(heading, result);
-    L.popup({autoPan: false}).setLatLng(district.label).setContent(popup).openOn(map);
+    if (selected) {
+      buttons.get(selected.id).setAttribute('aria-current', 'true');
+      paths.get(selected.id).setStyle(style(selected)).bringToFront();
+    }
+    refreshLabels();
   }
 
   for (const district of sorted) {
-    const outline = L.geoJSON(district.geometry, {style: () => style(district)})
-      .addTo(outlines).on('click', () => select(district));
+    const outline = L.geoJSON(district.geometry, {
+      style: () => style(district),
+      bubblingMouseEvents: false,
+    }).addTo(outlines).on('click', event => {
+      if (selected === district) setSelection(null);
+      else setSelection(district, event.latlng);
+    });
     paths.set(district.id, outline);
     const row = element('ranking').insertRow();
     const cell = row.insertCell();
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = district.name;
-    button.addEventListener('click', () => select(district, true));
+    button.addEventListener('click', () => {
+      setSelection(district);
+      if (compact.matches) list.open = false;
+      map.fitBounds(outline.getBounds(), {maxZoom: lineZoom, ...padding()});
+    });
     cell.append(button);
     row.insertCell().textContent = percent(district.percent);
     buttons.set(district.id, button);
   }
   outlines.addTo(map);
+  map.on('click', () => {
+    if (selected) setSelection(null);
+  });
+  element('explorer').addEventListener('keydown', event => {
+    if (selected && event.key === 'Escape') setSelection(null);
+  });
 
   function padding() {
     return {paddingTopLeft: [28, 28], paddingBottomRight: [!compact.matches && list.open ? 260 : 28, 28]};
@@ -174,15 +182,19 @@ function show(data, sidewalks) {
   function refreshLabels() {
     labels.clearLayers();
     const near = map.getZoom() >= lineZoom;
+    const view = map.getBounds();
     const candidates = [];
     for (const district of data.districts) {
-      if (!map.getBounds().contains(district.label)) continue;
+      const active = district === selected;
+      const point = view.contains(district.label) ? district.label : active && selectionPoint;
+      if (!point || !view.contains(point)) continue;
       const bounds = paths.get(district.id).getBounds();
       const corner = map.latLngToContainerPoint(bounds.getNorthWest());
       const opposite = map.latLngToContainerPoint(bounds.getSouthEast());
-      if (district.id !== selected && Math.min(opposite.x - corner.x, opposite.y - corner.y) < 25) continue;
+      if (!active && Math.min(opposite.x - corner.x, opposite.y - corner.y) < 25) continue;
       const text = document.createElement('div');
       text.className = 'district-label-box';
+      if (active) text.classList.add('is-selected');
       const result = district.percent === null ? '—' : `${labelPercent.format(district.percent)} %`;
       text.textContent = `${district.name} · ${result}`;
       if (near && district.percent !== null) {
@@ -192,9 +204,10 @@ function show(data, sidewalks) {
         text.append(distance);
       }
       const icon = L.divIcon({className: 'district-label', html: text, iconSize: [0, 0], iconAnchor: [0, 0]});
-      const marker = L.marker(district.label, {icon, pane: 'district-labels', interactive: false, keyboard: false});
+      const marker = L.marker(point, {icon, pane: 'district-labels', interactive: false, keyboard: false});
       marker.addTo(labels);
-      candidates.push({marker, text});
+      if (active) candidates.unshift({marker, text});
+      else candidates.push({marker, text});
     }
 
     // Use the rendered widths and heights, including the optional second line.

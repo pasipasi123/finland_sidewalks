@@ -46,6 +46,7 @@ h1 { font-size: clamp(1rem, 2.4vw, 1.7rem); letter-spacing: -.02em; line-height:
   background: #fffffff0; border-radius: 4px; padding: 2px 5px;
 }
 .district-label-distance { display: block; font-size: .6875rem; font-weight: 600; margin-top: 2px; }
+.district-label-box.is-selected { color: #901334; background: #fff; box-shadow: 0 0 0 1px #9c123b, 0 2px 6px #11224933; }
 .district-list { position: absolute; z-index: 500; right: 12px; top: 12px; width: 222px; max-width: calc(100% - 64px); border: 1px solid #afbdd7; border-radius: 9px; box-shadow: 0 5px 24px #11224926; background: #fff; overflow: hidden; }
 .district-list summary { cursor: pointer; font-weight: 700; padding: 10px 11px; }
 .rank-scroll { max-height: min(33vh, 250px); overflow: auto; overscroll-behavior: contain; }
