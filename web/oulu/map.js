@@ -21,9 +21,37 @@ async function load(name) {
   return response.json();
 }
 
+function enableFullscreen() {
+  const page = element('map-page');
+  const button = element('fullscreen');
+  const expanded = () => page.classList.contains('map-expanded');
+  function updateButton() {
+    const active = expanded() || document.fullscreenElement === page;
+    button.textContent = active ? 'Poistu koko näytöstä' : 'Koko näyttö';
+  }
+  document.addEventListener('fullscreenchange', updateButton);
+  button.addEventListener('click', async () => {
+    if (document.fullscreenElement === page) {
+      await document.exitFullscreen();
+      return;
+    }
+    if (!expanded() && document.fullscreenEnabled) {
+      try {
+        await page.requestFullscreen();
+        return;
+      } catch {
+        // Embedded browsers can deny native fullscreen.
+      }
+    }
+    page.classList.toggle('map-expanded');
+    updateButton();
+  });
+}
+
 function show(data, sidewalks) {
   element('explorer').hidden = false;
-  const map = L.map('map', {minZoom: 8, maxZoom: 19, scrollWheelZoom: false});
+  const map = L.map('map', {minZoom: 8, maxZoom: 19});
+  enableFullscreen();
   const compact = matchMedia('(max-width: 690px)');
   const list = element('district-list');
   list.open = !compact.matches;
@@ -146,6 +174,7 @@ function show(data, sidewalks) {
   downtown();
   refreshZoom();
   refreshLabels();
+  new ResizeObserver(() => map.invalidateSize({pan: false})).observe(map.getContainer());
   element('city-percent').textContent = percent(data.percent);
   element('status').hidden = true;
 }

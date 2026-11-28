@@ -8,58 +8,61 @@
   <title>Oulun jalkakäytävät kaupunginosittain</title>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="leaflet/leaflet.css">
-  <link rel="stylesheet" href="map.css">
+  <link rel="stylesheet" href="map.css?v=viewport-1">
   <script defer src="leaflet/leaflet.js"></script>
-  <script type="module" src="map.js"></script>
+  <script type="module" src="map.js?v=viewport-1"></script>
 </head>
 <body>
-  <header class="top"><a href="../">Suomen jalkakäytävät</a><a href="#laskenta">Laskenta ja lähteet</a></header>
-  <main>
-    <section class="intro">
+  <main id="map-page">
+    <header class="top">
       <div>
-        <p class="eyebrow">Oulun kaupungin kadut</p>
-        <h1>Jalkakäytävät<br>kaupunginosittain</h1>
-        <p>Kuinka suurella osuudella kaupungin kaduista on jalkakäytävä vähintään toisella puolella?</p>
+        <a href="../">Suomen jalkakäytävät</a>
+        <h1>Oulun jalkakäytävät kaupunginosittain</h1>
       </div>
-      <div class="city-total"><strong id="city-percent">—</strong><span>katuverkosta on jalkakäytävällistä</span></div>
-    </section>
+      <div class="city-total"><strong id="city-percent">—</strong><span>Oulun katuverkosta</span></div>
+    </header>
     <p id="status" role="status">Ladataan kaupunginosakarttaa…</p>
     <section class="map-panel" id="explorer" hidden aria-label="Kaupunginosakartta">
-        <div class="map-controls">
-          <button id="all" type="button">Koko Oulu</button>
-          <button id="downtown" type="button">Keskusta</button>
-          <span id="map-mode">Lähennä nähdäksesi jalkakäytävät.</span>
-        </div>
-        <div class="map-stage">
-          <div id="map" aria-label="Oulun kaupunginosakartta"></div>
-          <details class="district-list" id="district-list">
-            <summary>Kaupunginosat</summary>
-            <div class="rank-scroll" tabindex="0" aria-label="Selaa kaupunginosia">
-              <table aria-label="Jalkakäytäväpeitto suurimmasta pienimpään">
-                <thead><tr><th scope="col">Kaupunginosa</th><th scope="col">Peitto</th></tr></thead>
-                <tbody id="ranking"></tbody>
-              </table>
-            </div>
-          </details>
-        </div>
-        <div class="legend" aria-label="Jalkakäytävällisen katuosuuden väriluokat">
+      <div class="map-controls">
+        <button id="all" type="button">Koko Oulu</button>
+        <button id="downtown" type="button">Keskusta</button>
+        <span id="map-mode">Lähennä nähdäksesi jalkakäytävät.</span>
+        <button id="fullscreen" type="button">Koko näyttö</button>
+      </div>
+      <div class="map-stage">
+        <div id="map" aria-label="Oulun kaupunginosakartta"></div>
+        <details class="district-list" id="district-list">
+          <summary>Kaupunginosat</summary>
+          <div class="rank-scroll" tabindex="0" aria-label="Selaa kaupunginosia">
+            <table aria-label="Jalkakäytäväpeitto suurimmasta pienimpään">
+              <thead><tr><th scope="col">Kaupunginosa</th><th scope="col">Peitto</th></tr></thead>
+              <tbody id="ranking"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+      <div class="map-footer">
+        <div class="legend" role="group" aria-label="Jalkakäytävällisen katuosuuden väriluokat">
           <span><i class="p0"></i>0 %</span><span><i class="p10"></i>alle 10 %</span>
           <span><i class="p25"></i>10–&lt;25 %</span><span><i class="p50"></i>25–&lt;50 %</span>
           <span><i class="p100"></i>50–100 %</span><span><i class="empty"></i>Ei laskettavia katuja</span>
         </div>
-    </section>
-    <section class="method" id="laskenta">
-      <h2>Laskenta ja lähteet</h2>
-      <p>Prosentti kuvaa katujen pituutta. Jos kadun osuudella on jalkakäytävä kummallakin puolella, osuus lasketaan kerran. Pyörätiestä eroteltu jalankulku kuuluu jalkakäytäviin. Yhdistetyt pyörätiet ja jalkakäytävät jäävät ulkopuolelle.</p>
-      <p>Katuverkko on Digiroadin Oulun kuntaluokan käytössä oleva ajorataverkko, mukana tavalliset ajoradat, rampit ja kiertoliittymät. Valtion maantiet, yksityistiet ja huoltoväylät jäävät pois. Hallinnollinen luokka perustuu Digiroadin merkintään.</p>
-      <p>Mittari on arvio. OpenStreetMapista tunnistetut jalkakäytävät kohdistettiin lähellä kulkeville samansuuntaisille ajoradoille. Kartoituksen puutteet ja rinnakkaiset väylät voivat vaikuttaa tulokseen. Lyhyellä katuverkolla yksikin katu voi muuttaa prosenttia paljon.</p>
-      <p>Lähinäkymän punainen viiva näyttää katuun kohdistetun jalkakäytävän. Kun jalkakäytävä on merkitty OSM:ssa ajoradan ominaisuutena, viiva kulkee ajoradan keskilinjalla.</p>
-      <ul class="sources">
-        <li><a href="https://avoindata.suomi.fi/data/fi/dataset/oulun-kaupunginosajako1">Kaupunginosajako, Oulun kaupunki</a>, haettu 28.11.2026, CC BY 4.0. Iinatin ja Heikkilänkankaan aluegeometriat ovat kaupungin vuoden 2018 aineistosta.</li>
-        <li><a href="https://www.fintraffic.fi/fi/digitaalisetpalvelut-4">Digiroad, Väylävirasto ja Fintraffic</a>, WFS-tason päivitykset päättyivät 18.9.2026, CC BY 4.0.</li>
-        <li><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>, otos 5.11.2026, ODbL.</li>
-        <li><a href="districts.json" download>Lataa kaupunginosien laskentatulokset (JSON)</a> · <a href="sidewalks.json" download>Lataa jalkakäytäväviivat (GeoJSON)</a></li>
-      </ul>
+        <details class="method" id="laskenta">
+          <summary>Laskenta ja lähteet</summary>
+          <div class="method-content" tabindex="0" role="region" aria-label="Laskenta ja lähteet">
+            <p>Prosentti kuvaa niiden katuosuuksien pituutta, joilla on jalkakäytävä vähintään toisella puolella. Jos kadun osuudella on jalkakäytävä kummallakin puolella, osuus lasketaan kerran. Pyörätiestä eroteltu jalankulku kuuluu jalkakäytäviin. Yhdistetyt pyörätiet ja jalkakäytävät jäävät ulkopuolelle.</p>
+            <p>Katuverkko on Digiroadin Oulun kuntaluokan käytössä oleva ajorataverkko, mukana tavalliset ajoradat, rampit ja kiertoliittymät. Valtion maantiet, yksityistiet ja huoltoväylät jäävät pois. Hallinnollinen luokka perustuu Digiroadin merkintään.</p>
+            <p>Mittari on arvio. OpenStreetMapista tunnistetut jalkakäytävät kohdistettiin lähellä kulkeville samansuuntaisille ajoradoille. Kartoituksen puutteet ja rinnakkaiset väylät voivat vaikuttaa tulokseen. Lyhyellä katuverkolla yksikin katu voi muuttaa prosenttia paljon.</p>
+            <p>Lähinäkymän punainen viiva näyttää katuun kohdistetun jalkakäytävän. Kun jalkakäytävä on merkitty OSM:ssa ajoradan ominaisuutena, viiva kulkee ajoradan keskilinjalla.</p>
+            <ul class="sources">
+              <li><a href="https://avoindata.suomi.fi/data/fi/dataset/oulun-kaupunginosajako1">Kaupunginosajako, Oulun kaupunki</a>, haettu 28.11.2026, CC BY 4.0. Iinatin ja Heikkilänkankaan aluegeometriat ovat kaupungin vuoden 2018 aineistosta.</li>
+              <li><a href="https://www.fintraffic.fi/fi/digitaalisetpalvelut-4">Digiroad, Väylävirasto ja Fintraffic</a>, WFS-tason päivitykset päättyivät 18.9.2026, CC BY 4.0.</li>
+              <li><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>, otos 5.11.2026, ODbL.</li>
+              <li><a href="districts.json" download>Lataa kaupunginosien laskentatulokset (JSON)</a> · <a href="sidewalks.json" download>Lataa jalkakäytäväviivat (GeoJSON)</a></li>
+            </ul>
+          </div>
+        </details>
+      </div>
     </section>
   </main>
 </body>
