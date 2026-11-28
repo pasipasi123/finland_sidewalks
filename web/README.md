@@ -52,3 +52,13 @@ GitHub Actionsin `Publish dashboard` testaa taulukon logiikan ja tarkistaa, ett�
 Julkaisuosoite: https://pasipasi123.github.io/finland_sidewalks/
 
 OSM-pohjainen tietokanta: ODbL 1.0, © OpenStreetMap contributors. Väkiluvut: Tilastokeskus, StatFin 11ra, CC BY 4.0. Muunnos: kuntakohtaiset pituudet ja asukaskohtaiset tunnusluvut.
+# Oulun kaupunginosakartta
+
+Kartta on osoitteessa `oulu/`. Se käyttää Leaflet 1.9.4:ää (BSD-2-Clause) ja OpenStreetMapin karttatiiliä. Varsinainen katupeitto lasketaan paikallisesti.
+
+Aja projektin juuresta `python scripts/build-oulu-map.py`. Tarvitaan Shapely 2.1 tai uudempi, Fiona, NumPy ja pyproj. Oletussyötteet ovat paikallinen `data/exports/oulu_analyysi.gpkg`, Digiroadin kuntakoodin 564 WFS-sivut manifesteineen hakemistossa `data/exports/digiroad_kuusi_kaupunkia/raw` sekä kaksi kaupungin rajatiedostoa:
+
+- `data/cache/oulu-kaupunginosat.gml` saadaan [Oulun WFS:stä](https://kartta.ouka.fi/teklaogcweb/wfs.ashx?service=WFS&version=1.1.0&request=GetFeature&typeName=gis:Kaupunginosat&maxFeatures=1000).
+- `data/cache/oulu-districts-2018.zip` on [Oulun kaupungin vuoden 2018 shapefile](https://avoindata.suomi.fi/data/dataset/5c189926-3ed6-4aac-8319-ee12e2eba061/resource/4eaed649-d8e1-4189-845e-7af31b0ff87f/download/kaupunginosat_2018a.zip). Rakennus käyttää sitä vain Iinatin ja Heikkilänkankaan puuttuvien polygonien täydentämiseen.
+
+Digiroadin kuntaluokan 2 käytössä olevat tyypit 1–6 ja 22 muodostavat katuverkon. Hyväksytyt OSM-jalkakäytävät jaetaan enintään 3 metrin osuuksiin. Osuus kohdistetaan läheiselle Digiroad-linkille etäisyyden ja paikallisen suunnan perusteella (enintään 22 metriä ja 35 astetta). Kuntaluokan peitto yhdistetään linkeittäin ja summataan kaupunginosittain. Lähinäkymän viivoissa käytetään kohdistettujen OSM-osuuksien geometriaa, joka ajoratatägeistä lasketuilla jalkakäytävillä seuraa ajoradan keskilinjaa. Kartan syötteet ovat `oulu/districts.json` ja `oulu/sidewalks.json`.

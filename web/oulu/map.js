@@ -1,0 +1,159 @@
+/* global L */
+const element = id => document.getElementById(id);
+const format = new Intl.NumberFormat('fi-FI', {maximumFractionDigits: 1});
+const percent = value => value === null ? '—' : `${format.format(value)} %`;
+const length = metres => metres < 100 ? `${format.format(Math.round(metres))} m` : `${format.format(metres / 1000)} km`;
+const lineZoom = 15;
+const tileURL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+
+function fill(value) {
+  if (value === null) return '#ffffff';
+  if (value === 0) return '#f5f7fd';
+  if (value < 10) return '#cddcfc';
+  if (value < 25) return '#8ca9ee';
+  if (value < 50) return '#496fd4';
+  return '#233a9c';
+}
+
+async function load(name) {
+  const response = await fetch(name);
+  if (!response.ok) throw new Error(`HTTP ${response.status}: ${name}`);
+  return response.json();
+}
+
+function show(data, sidewalks) {
+  element('explorer').hidden = false;
+  const map = L.map('map', {minZoom: 8, maxZoom: 19, scrollWheelZoom: false});
+  const compact = matchMedia('(max-width: 690px)');
+  const list = element('district-list');
+  list.open = !compact.matches;
+  map.attributionControl.setPrefix('<a href="https://leafletjs.com/">Leaflet</a>');
+  if (!(location.hostname === '127.0.0.1' && new URLSearchParams(location.search).has('no-tiles'))) {
+    L.tileLayer(tileURL, {
+      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      className: 'muted-tiles',
+      maxZoom: 19,
+    }).addTo(map);
+  }
+  map.createPane('sidewalks').style.zIndex = 420;
+  map.getPane('sidewalks').style.pointerEvents = 'none';
+  map.createPane('district-labels').style.zIndex = 440;
+  map.getPane('district-labels').style.pointerEvents = 'none';
+
+  const paths = new Map(), buttons = new Map();
+  const labels = L.layerGroup().addTo(map);
+  const lineLayer = L.geoJSON(sidewalks, {
+    pane: 'sidewalks', interactive: false,
+    style: {color: '#bf1749', weight: 3, opacity: 0.95},
+  });
+  let selected = null;
+  const outlines = L.featureGroup();
+  const sorted = [...data.districts].sort((a, b) =>
+    (b.percent ?? -1) - (a.percent ?? -1) || a.name.localeCompare(b.name, 'fi'));
+
+  function style(district) {
+    const near = map.getZoom() >= lineZoom;
+    const active = district.id === selected;
+    return {
+      color: active ? '#9c123b' : '#23366a', weight: active ? 3 : 1.2,
+      opacity: 0.9, fillColor: fill(district.percent),
+      fillOpacity: near ? (active ? 0.07 : 0) : 0.78,
+      dashArray: district.percent === null ? '4 4' : null,
+    };
+  }
+
+  function select(district, zoomTo = false) {
+    const old = selected;
+    selected = district.id;
+    buttons.get(old)?.removeAttribute('aria-current');
+    buttons.get(selected).setAttribute('aria-current', 'true');
+    const outline = paths.get(selected);
+    if (old && old !== selected) paths.get(old).setStyle(style(data.districts.find(area => area.id === old)));
+    outline.setStyle(style(district)).bringToFront();
+    if (zoomTo) {
+      if (compact.matches) list.open = false;
+      map.fitBounds(outline.getBounds(), {maxZoom: lineZoom, ...padding()});
+    }
+    const popup = document.createElement('div');
+    const heading = document.createElement('strong');
+    heading.textContent = district.name;
+    const result = document.createElement('div');
+    result.textContent = district.percent === null ? 'Ei laskettavia katuja' :
+      `${percent(district.percent)} · ${length(district.coveredM)} / ${length(district.streetM)}`;
+    popup.append(heading, result);
+    L.popup({autoPan: false}).setLatLng(district.label).setContent(popup).openOn(map);
+  }
+
+  for (const district of sorted) {
+    const outline = L.geoJSON(district.geometry, {style: () => style(district)})
+      .addTo(outlines).on('click', () => select(district));
+    paths.set(district.id, outline);
+    const row = element('ranking').insertRow();
+    const cell = row.insertCell();
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = district.name;
+    button.addEventListener('click', () => select(district, true));
+    cell.append(button);
+    row.insertCell().textContent = percent(district.percent);
+    buttons.set(district.id, button);
+  }
+  outlines.addTo(map);
+
+  function padding() {
+    return {paddingTopLeft: [28, 28], paddingBottomRight: [!compact.matches && list.open ? 260 : 28, 28]};
+  }
+
+  const centre = data.districts.filter(district =>
+    ['Pokkinen', 'Vaara', 'Vanhatulli', 'Hollihaka', 'Tuira', 'Raksila'].includes(district.name));
+  function downtown() {
+    const bounds = L.latLngBounds(centre.flatMap(d => [paths.get(d.id).getBounds().getSouthWest(), paths.get(d.id).getBounds().getNorthEast()]));
+    map.fitBounds(bounds.pad(.4), {maxZoom: lineZoom - 1, ...padding()});
+  }
+  element('downtown').addEventListener('click', downtown);
+  element('all').addEventListener('click', () => map.fitBounds(outlines.getBounds(), padding()));
+
+  function refreshLabels() {
+    labels.clearLayers();
+    const occupied = [];
+    for (const district of data.districts) {
+      if (!map.getBounds().contains(district.label)) continue;
+      const bounds = paths.get(district.id).getBounds();
+      const corner = map.latLngToContainerPoint(bounds.getNorthWest());
+      const opposite = map.latLngToContainerPoint(bounds.getSouthEast());
+      if (district.id !== selected && Math.min(opposite.x - corner.x, opposite.y - corner.y) < 25) continue;
+      const p = map.latLngToContainerPoint(district.label);
+      const width = Math.max(40, district.name.length * 6.5);
+      const rect = [p.x - width / 2, p.y - 10, p.x + width / 2, p.y + 10];
+      if (occupied.some(r => r[0] < rect[2] && r[2] > rect[0] && r[1] < rect[3] && r[3] > rect[1])) continue;
+      occupied.push(rect);
+      const text = document.createElement('span');
+      text.textContent = district.name;
+      const icon = L.divIcon({className: 'district-label', html: text, iconSize: [width, 20], iconAnchor: [width / 2, 10]});
+      L.marker(district.label, {icon, pane: 'district-labels', interactive: false, keyboard: false}).addTo(labels);
+    }
+  }
+
+  function refreshZoom() {
+    const near = map.getZoom() >= lineZoom;
+    if (near) lineLayer.addTo(map);
+    else lineLayer.remove();
+    for (const district of data.districts) paths.get(district.id).setStyle(style(district));
+    element('map-mode').textContent = near ? 'Punaiset viivat näyttävät jalkakäytävät.' : 'Lähennä nähdäksesi jalkakäytävät.';
+  }
+  map.on('zoomend', refreshZoom);
+  map.on('moveend', refreshLabels);
+  downtown();
+  refreshZoom();
+  refreshLabels();
+  element('city-percent').textContent = percent(data.percent);
+  element('status').hidden = true;
+}
+
+try {
+  show(...await Promise.all([load('./districts.json'), load('./sidewalks.json')]));
+} catch (error) {
+  element('explorer').hidden = true;
+  element('status').textContent = 'Kartan lataus epäonnistui. Päivitä sivu ja yritä uudelleen.';
+  console.error(error);
+}

@@ -7,6 +7,7 @@ const links={
 };
 export const messages={
  fi:{
+  ouluMap:'Oulun kaupunginosakartta',
   pageTitle:'Suomen jalkakäytävät', brand:'Suomen jalkakäytävät',skip:'Siirry kuntavertailuun',navigation:'Päänavigaatio',navWhy:'Miksi oma tila?',navMethod:'Laskenta ja lähteet',
   eyebrow:'KATUTILA · KUNTAVERTAILU',title:'Suomen <br>jalkakäytävät',lead:'Kuinka paljon kunnassasi on kadunvarsien jalkakäytäviä? Vertaa kilometrejä ja metrejä asukasta kohti — yhdistetyt ja erotellut väylät omina luokkinaan.',
   coverageLabel:'kuntaa, samat laskentasäännöt',compareEyebrow:'VALITSE VÄYLÄTYYPPI JA VERTAA',compareTitle:'Vertaile kuntia',download:'Lataa aineisto CSV ↓',typeLabel:'Väylätyyppi',
@@ -31,6 +32,7 @@ export const messages={
   footer:'Suomen jalkakäytävät · Jalankulun oma tila näkyväksi.',project:'Avoin projekti ↗',
  },
  en:{
+  ouluMap:'Oulu district map (Finnish)',
   pageTitle:'Sidewalks in Finland',brand:'Sidewalks in Finland',skip:'Skip to municipality comparison',navigation:'Main navigation',navWhy:'Why dedicated space?',navMethod:'Method & sources',
   eyebrow:'STREET SPACE · MUNICIPAL COMPARISON',title:'Sidewalks <br>in Finland',lead:'How much sidewalk does your municipality have along its streets? Compare kilometres and metres per resident, with shared and segregated paths shown separately.',coverageLabel:'municipalities, one set of rules',compareEyebrow:'CHOOSE A PATH TYPE AND COMPARE',compareTitle:'Compare municipalities',download:'Download data CSV ↓',typeLabel:'Path type',
   sidewalks:'Sidewalks',shared:'Shared paths',segregated:'Segregated paths',unknown:'Segregation unknown',
