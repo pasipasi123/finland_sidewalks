@@ -49,10 +49,31 @@ function enableFullscreen() {
   });
 }
 
+function enableTrackpadZoom(map) {
+  const container = map.getContainer();
+  element('map-page').addEventListener('wheel', event => {
+    // Chromium delivers trackpad pinches as wheel events with Ctrl set.
+    if (!event.ctrlKey) return;
+    event.preventDefault();
+    if (event.target === container) return;
+
+    // Panels and popups can intercept wheel events before they reach Leaflet.
+    event.stopPropagation();
+    const {left, right, top, bottom} = container.getBoundingClientRect();
+    container.dispatchEvent(new WheelEvent('wheel', {
+      deltaMode: event.deltaMode,
+      deltaY: event.deltaY,
+      clientX: Math.max(left, Math.min(event.clientX, right)),
+      clientY: Math.max(top, Math.min(event.clientY, bottom)),
+    }));
+  }, {capture: true, passive: false});
+}
+
 function show(data, sidewalks) {
   element('explorer').hidden = false;
   const map = L.map('map', {minZoom: 8, maxZoom: 19});
   enableFullscreen();
+  enableTrackpadZoom(map);
   const compact = matchMedia('(max-width: 690px)');
   const list = element('district-list');
   list.open = !compact.matches;
