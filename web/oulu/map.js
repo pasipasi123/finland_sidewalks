@@ -202,7 +202,7 @@ function show(data, sidewalks) {
 }
 
 try {
-  show(...await Promise.all([load('./districts.json?v=oulu-filter-1'), load('./sidewalks.json?v=oulu-filter-1')]));
+  show(...await Promise.all([load('./districts.json?v=oulu-myllytie-1'), load('./sidewalks.json?v=oulu-myllytie-1')]));
 } catch (error) {
   element('explorer').hidden = true;
   element('status').textContent = 'Kartan lataus epäonnistui. Päivitä sivu ja yritä uudelleen.';

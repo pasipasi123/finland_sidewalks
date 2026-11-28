@@ -23,6 +23,7 @@ from shapely.strtree import STRtree
 
 ROAD_TYPES = {1, 2, 3, 4, 5, 6, 22}
 CONTEXT_TYPES = ROAD_TYPES | {7, 10, 11, 13}
+ROAD_SUPPLEMENT = Path(__file__).resolve().parents[1] / 'data/oulu-municipal-road-supplements.geojson'
 SIDEWALK_LAYERS = ('jalkakaytavat_ajoratatagit', 'jalkakaytavat_erilliset',
                    'jalkakaytavat_erotellut')
 MIN_ROADSIDE_SHARE = 0.60
@@ -82,9 +83,16 @@ def read_districts(path, archive):
     return sorted(districts.items(), key=lambda row: (row[1][0].casefold(), row[0])), missing
 
 
-def read_roads(folder):
+def read_roads(folder, supplement=ROAD_SUPPLEMENT):
     manifest = json.loads((folder / '564_manifest.json').read_text(encoding='utf-8'))
     roads, municipal, seen = [], [], set()
+
+    def append_road(feature, in_scope):
+        for line in parts(force_2d(shape(feature['geometry'])), 'LineString'):
+            if line.length > 0:
+                roads.append(line)
+                municipal.append(in_scope)
+
     for page in manifest['pages']:
         raw = (folder / page['file']).read_bytes()
         assert hashlib.sha256(raw).hexdigest() == page['sha256']
@@ -100,12 +108,23 @@ def read_roads(folder):
             seen.add(link_id)
             if props['link_tila'] != 3 or props['linkkityyp'] not in CONTEXT_TYPES:
                 continue
-            for line in parts(force_2d(shape(feature['geometry'])), 'LineString'):
-                if line.length > 0:
-                    roads.append(line)
-                    municipal.append(props['hallinn_lk'] == 2 and props['linkkityyp'] in ROAD_TYPES)
+            append_road(feature, props['hallinn_lk'] == 2 and props['linkkityyp'] in ROAD_TYPES)
     assert len(seen) == manifest['number_matched']
-    return np.array(roads, dtype=object), np.array(municipal)
+    # Digiroad supplies the geometries. The city’s maintenance map establishes scope.
+    added = []
+    if supplement is not None:
+        verified = json.loads(supplement.read_text(encoding='utf-8'))
+        assert verified['crs']['properties']['name'].endswith('3067')
+        for feature in verified['features']:
+            props = feature['properties']
+            assert props['kuntakoodi'] == 564 and props['hallinn_lk'] == 3
+            assert props['link_tila'] == 3 and props['linkkityyp'] in ROAD_TYPES
+            if props['link_id'] in seen:
+                continue
+            append_road(feature, True)
+            added.append(props['link_id'])
+            seen.add(props['link_id'])
+    return np.array(roads, dtype=object), np.array(municipal), added
 
 
 def read_segments(path, step=3):
@@ -328,7 +347,7 @@ def build(args):
     districts, missing = read_districts(args.districts, args.archive)
     polygons = np.array([info[1] for _, info in districts], dtype=object)
     tree = STRtree(polygons)
-    roads, municipal = read_roads(args.digiroad)
+    roads, municipal, added_road_links = read_roads(args.digiroad)
     road_lengths = np.array([road.length for road in roads])
     starts, ends, groups, osm_ids, unmarked = read_segments(args.sidewalks)
     sample, link, evidence_lengths = match_samples(roads, road_lengths, starts, ends)
@@ -357,6 +376,7 @@ def build(args):
     assert (numerator <= total + .01).all() and numerator.sum() > 0
     checks['road_total_m'] = float(road_lengths[municipal].sum())
     checks['road_in_districts_m'] = float(total.sum())
+    checks['municipal_road_supplements'] = added_road_links
     # Common boundaries are simplified together when the source is a valid polygon coverage.
     simplified = (coverage_simplify(polygons, 15) if coverage_is_valid(polygons)
                   else [polygon.simplify(12, preserve_topology=True) for polygon in polygons])

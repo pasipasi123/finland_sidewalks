@@ -1,0 +1,23 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::3067"
+    }
+  },
+  "source": {
+    "geometry": "https://avoinapi.vaylapilvi.fi/vaylatiedot/digiroad/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=digiroad%3Adr_tielinkki_hall_lk&CQL_FILTER=kuntakoodi%3D564%20AND%20tienimi_su%3D%27Myllytie%27&outputFormat=application%2Fjson&srsName=EPSG%3A3067",
+    "maintenance": "https://kartta.ouka.fi/IMS/?layers=Opaskartta&lon=Katujen%20kunnossapito&cp=7214366,475396&z=0.5&title=Tien%20keskilinja",
+    "checked_on": "2026-11-28",
+    "note": "Valtatien molemmin puolin oleva Myllytien katujakso. Oulun kaupungin kunnossapitokartalla ajorata, LK 3.",
+    "geometry_license": "CC BY 4.0, Väylävirasto ja Fintraffic"
+  },
+  "features": [
+    {"type": "Feature", "properties": {"link_id": "4990f9ec-3402-4307-9cee-9388ece67c83:3", "link_mmlid": "440759612", "tienimi_su": "Myllytie", "kuntakoodi": 564, "hallinn_lk": 3, "linkkityyp": 3, "link_tila": 3}, "geometry": {"type": "LineString", "coordinates": [[428298.505, 7212129.052, 13.536], [428298.642, 7212133.467, 13.48], [428298.751, 7212137.435, 13.583]]}},
+    {"type": "Feature", "properties": {"link_id": "75d4ea3e-ca3b-42e7-b47a-c9c9bc3a3f3b:3", "link_mmlid": "440759628", "tienimi_su": "Myllytie", "kuntakoodi": 564, "hallinn_lk": 3, "linkkityyp": 3, "link_tila": 3}, "geometry": {"type": "LineString", "coordinates": [[428296.773, 7212069.251, 13.99], [428297.511, 7212095.231, 13.752], [428297.522, 7212095.564, 13.749], [428298.134, 7212115.547, 13.581], [428298.16, 7212116.432, 13.568], [428298.505, 7212129.052, 13.536]]}},
+    {"type": "Feature", "properties": {"link_id": "9b8ad9fa-be09-408d-aefc-d4c2d7c6722e:3", "link_mmlid": "446288842", "tienimi_su": "Myllytie", "kuntakoodi": 564, "hallinn_lk": 3, "linkkityyp": 3, "link_tila": 3}, "geometry": {"type": "LineString", "coordinates": [[428298.751, 7212137.435, 13.583], [428298.859, 7212141.869, 13.502], [428298.968, 7212145.482, 13.575]]}},
+    {"type": "Feature", "properties": {"link_id": "d1a4f5ff-60ca-4c3d-80c5-77663b80dfc3:3", "link_mmlid": "774665869", "tienimi_su": "Myllytie", "kuntakoodi": 564, "hallinn_lk": 3, "linkkityyp": 3, "link_tila": 3}, "geometry": {"type": "LineString", "coordinates": [[428300.247, 7212192.005, 14.909], [428300.705, 7212203.991, 15.225], [428300.732, 7212204.673, 15.239], [428301.738, 7212228.642, 16.034], [428301.753, 7212229.028, 16.048], [428302.165, 7212241.016, 16.442], [428302.206, 7212242.256, 16.467]]}},
+    {"type": "Feature", "properties": {"link_id": "d72189af-6e4d-46c1-b794-4e03f6eae8a7:3", "link_mmlid": "851660427", "tienimi_su": "Myllytie", "kuntakoodi": 564, "hallinn_lk": 3, "linkkityyp": 3, "link_tila": 3}, "geometry": {"type": "LineString", "coordinates": [[428298.968, 7212145.482, 13.575], [428299.178, 7212151.956, 13.817], [428299.516, 7212163.947, 14.161], [428299.54, 7212164.819, 14.175], [428299.994, 7212182.282, 14.7]]}}
+  ]
+}
