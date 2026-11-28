@@ -3,6 +3,8 @@ const element = id => document.getElementById(id);
 const format = new Intl.NumberFormat('fi-FI', {maximumFractionDigits: 1});
 const percent = value => value === null ? '—' : `${format.format(value)} %`;
 const length = metres => metres < 100 ? `${format.format(Math.round(metres))} m` : `${format.format(metres / 1000)} km`;
+const labelPercent = new Intl.NumberFormat('fi-FI', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const labelKm = new Intl.NumberFormat('fi-FI', {maximumFractionDigits: 2});
 const lineZoom = 15;
 const tileURL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
@@ -171,23 +173,42 @@ function show(data, sidewalks) {
 
   function refreshLabels() {
     labels.clearLayers();
-    const occupied = [];
+    const near = map.getZoom() >= lineZoom;
+    const candidates = [];
     for (const district of data.districts) {
       if (!map.getBounds().contains(district.label)) continue;
       const bounds = paths.get(district.id).getBounds();
       const corner = map.latLngToContainerPoint(bounds.getNorthWest());
       const opposite = map.latLngToContainerPoint(bounds.getSouthEast());
       if (district.id !== selected && Math.min(opposite.x - corner.x, opposite.y - corner.y) < 25) continue;
-      const p = map.latLngToContainerPoint(district.label);
-      const width = Math.max(40, district.name.length * 6.5);
-      const rect = [p.x - width / 2, p.y - 10, p.x + width / 2, p.y + 10];
-      if (occupied.some(r => r[0] < rect[2] && r[2] > rect[0] && r[1] < rect[3] && r[3] > rect[1])) continue;
-      occupied.push(rect);
-      const text = document.createElement('span');
-      text.textContent = district.name;
-      const icon = L.divIcon({className: 'district-label', html: text, iconSize: [width, 20], iconAnchor: [width / 2, 10]});
-      L.marker(district.label, {icon, pane: 'district-labels', interactive: false, keyboard: false}).addTo(labels);
+      const text = document.createElement('div');
+      text.className = 'district-label-box';
+      const result = district.percent === null ? '—' : `${labelPercent.format(district.percent)} %`;
+      text.textContent = `${district.name} · ${result}`;
+      if (near && district.percent !== null) {
+        const distance = document.createElement('span');
+        distance.className = 'district-label-distance';
+        distance.textContent = `${labelKm.format(district.coveredM / 1000)} / ${labelKm.format(district.streetM / 1000)} km`;
+        text.append(distance);
+      }
+      const icon = L.divIcon({className: 'district-label', html: text, iconSize: [0, 0], iconAnchor: [0, 0]});
+      const marker = L.marker(district.label, {icon, pane: 'district-labels', interactive: false, keyboard: false});
+      marker.addTo(labels);
+      candidates.push({marker, text});
     }
+
+    // Use the rendered widths and heights, including the optional second line.
+    const occupied = [];
+    const overlapping = [];
+    for (const {marker, text} of candidates) {
+      const rect = text.getBoundingClientRect();
+      if (occupied.some(r => r.left < rect.right && r.right > rect.left && r.top < rect.bottom && r.bottom > rect.top)) {
+        overlapping.push(marker);
+      } else {
+        occupied.push(rect);
+      }
+    }
+    for (const marker of overlapping) labels.removeLayer(marker);
   }
 
   function refreshZoom() {
