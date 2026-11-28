@@ -8,9 +8,9 @@
   <title>Oulun jalkakäytävät kaupunginosittain</title>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="leaflet/leaflet.css">
-  <link rel="stylesheet" href="map.css?v=viewport-1">
+  <link rel="stylesheet" href="map.css?v=coverage-2">
   <script defer src="leaflet/leaflet.js"></script>
-  <script type="module" src="map.js?v=viewport-1"></script>
+  <script type="module" src="map.js?v=coverage-2"></script>
 </head>
 <body>
   <main id="map-page">
@@ -43,7 +43,8 @@
       </div>
       <div class="map-footer">
         <div class="legend" role="group" aria-label="Jalkakäytävällisen katuosuuden väriluokat">
-          <span><i class="p0"></i>0 %</span><span><i class="p10"></i>alle 10 %</span>
+          <span><i class="p1"></i>alle 1 %</span><span><i class="p5"></i>1–&lt;5 %</span>
+          <span><i class="p10"></i>5–&lt;10 %</span>
           <span><i class="p25"></i>10–&lt;25 %</span><span><i class="p50"></i>25–&lt;50 %</span>
           <span><i class="p100"></i>50–100 %</span><span><i class="empty"></i>Ei laskettavia katuja</span>
         </div>
@@ -52,7 +53,7 @@
           <div class="method-content" tabindex="0" role="region" aria-label="Laskenta ja lähteet">
             <p>Prosentti kuvaa niiden katuosuuksien pituutta, joilla on jalkakäytävä vähintään toisella puolella. Jos kadun osuudella on jalkakäytävä kummallakin puolella, osuus lasketaan kerran. Pyörätiestä eroteltu jalankulku kuuluu jalkakäytäviin. Yhdistetyt pyörätiet ja jalkakäytävät jäävät ulkopuolelle.</p>
             <p>Katuverkko on Digiroadin Oulun kuntaluokan käytössä oleva ajorataverkko, mukana tavalliset ajoradat, rampit ja kiertoliittymät. Valtion maantiet, yksityistiet ja huoltoväylät jäävät pois. Hallinnollinen luokka perustuu Digiroadin merkintään.</p>
-            <p>Mittari on arvio. OpenStreetMapista tunnistetut jalkakäytävät kohdistettiin lähellä kulkeville samansuuntaisille ajoradoille. Kartoituksen puutteet ja rinnakkaiset väylät voivat vaikuttaa tulokseen. Lyhyellä katuverkolla yksikin katu voi muuttaa prosenttia paljon.</p>
+            <p>Mittari on arvio. OpenStreetMapista tunnistetut jalkakäytävät kohdistettiin lähellä kulkeville samansuuntaisille ajoradoille. Ajoradan lähellä kulkeva tontin käytävä voi siksi näkyä kartalla jalkakäytävänä. Kartoituksen puutteet voivat myös vaikuttaa tulokseen. Lyhyellä katuverkolla yksikin katu voi muuttaa prosenttia paljon.</p>
             <p>Lähinäkymän punainen viiva näyttää katuun kohdistetun jalkakäytävän. Kun jalkakäytävä on merkitty OSM:ssa ajoradan ominaisuutena, viiva kulkee ajoradan keskilinjalla.</p>
             <ul class="sources">
               <li><a href="https://avoindata.suomi.fi/data/fi/dataset/oulun-kaupunginosajako1">Kaupunginosajako, Oulun kaupunki</a>, haettu 28.11.2026, CC BY 4.0. Iinatin ja Heikkilänkankaan aluegeometriat ovat kaupungin vuoden 2018 aineistosta.</li>

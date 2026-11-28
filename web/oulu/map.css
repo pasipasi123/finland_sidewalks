@@ -51,7 +51,8 @@ td { border-bottom: 1px solid #e0e7f4; }
 td:last-child, th:last-child { padding-right: 8px; text-align: right; white-space: nowrap; }
 td button { display: block; width: 100%; text-align: left; border: 0; padding: 7px 9px; color: #1a3681; background: transparent; cursor: pointer; font: inherit; }
 td button[aria-current] { background: #e8efff; font-weight: 750; }
-.p0 { background: #f5f7fd; }
+.p1 { background: #f5f7fd; }
+.p5 { background: #e3ebff; }
 .p10 { background: #cddcfc; }
 .p25 { background: #8ca9ee; }
 .p50 { background: #496fd4; }

@@ -8,7 +8,8 @@ const tileURL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
 function fill(value) {
   if (value === null) return '#ffffff';
-  if (value === 0) return '#f5f7fd';
+  if (value < 1) return '#f5f7fd';
+  if (value < 5) return '#e3ebff';
   if (value < 10) return '#cddcfc';
   if (value < 25) return '#8ca9ee';
   if (value < 50) return '#496fd4';
